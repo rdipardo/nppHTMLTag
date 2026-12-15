@@ -17,6 +17,7 @@ Checks: |
   -*no-int-to-ptr,
   -*non-private-member-variables-in-classes,
   -*pro-type-reinterpret-cast,
+  -*signed-bitwise,
   -*switch-missing-default-case
 CheckOptions:
   - key: cppcoreguidelines-avoid-non-const-global-variables.AllowInternalLinkage

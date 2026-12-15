@@ -39,7 +39,6 @@ struct PluginOptions {
 };
 
 struct MenuTitles final : HashedStringList<std::wstring> {
-	MenuTitles();
 };
 
 class HtmlTagPlugin final : public LocalizedPlugin {

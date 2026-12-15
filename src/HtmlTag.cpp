@@ -175,6 +175,26 @@ void HtmlTagPlugin::setInfo(const NppData *data) {
 		::CopyFileW(defaultMenuTranslations.c_str(), menuTranslations.c_str(), TRUE);
 		::CopyFileW(defaultDlgTranslations.c_str(), dlgTranslations.c_str(), TRUE);
 	}
+	const std::initializer_list<std::wstring> defaultMenuTitles = {
+		// clang-format off
+		L"menu_0=&Find matching tag",
+		L"menu_1=Select &matching tags",
+		L"menu_2=&Select tag and contents",
+		L"menu_3=Select tag &contents only",
+		L"menu_4=&Encode entities",
+		L"menu_5=Encode entities (incl. line &breaks)",
+		L"menu_6=&Decode entities",
+		L"menu_7=Encode &Unicode characters",
+		L"menu_8=Dec&ode Unicode characters",
+		L"menu_9=Automatically decode entities",
+		L"menu_10=Automatically decode Unicode characters",
+		L"menu_11=&About...",
+		L"menu_12=Auto-complete HTML entities",
+		L"err_compat=The installed version of HTML Tag requires Notepad++ 8.3 or newer. Plugin commands have been disabled.",
+		L"err_config=Missing Entities File",
+		// clang-format on
+	};
+	_menuTitles.addStrings(defaultMenuTitles);
 	initMenu();
 	size_t autoCompleteEntities = funcItems.count() - CmdMenuPosition::cmpAcEntities;
 	size_t autoDecodeJs = funcItems.count() - CmdMenuPosition::cmpUnicode;
@@ -515,32 +535,6 @@ void HtmlTagPlugin::saveOptions() {
 	}
 	ofs.close();
 }
-
-// --------------------------------------------------------------------------------------
-// HtmlTag::MenuTitles
-// --------------------------------------------------------------------------------------
-MenuTitles::MenuTitles() : HashedStringList<std::wstring>() {
-	std::initializer_list<std::wstring> defaultMenuTitles = {
-		// clang-format off
-		L"menu_0=&Find matching tag",
-		L"menu_1=Select &matching tags",
-		L"menu_2=&Select tag and contents",
-		L"menu_3=Select tag &contents only",
-		L"menu_4=&Encode entities",
-		L"menu_5=Encode entities (incl. line &breaks)",
-		L"menu_6=&Decode entities",
-		L"menu_7=Encode &Unicode characters",
-		L"menu_8=Dec&ode Unicode characters",
-		L"menu_9=Automatically decode entities",
-		L"menu_10=Automatically decode Unicode characters",
-		L"menu_11=&About...",
-		L"menu_12=Auto-complete HTML entities",
-		L"err_compat=The installed version of HTML Tag requires Notepad++ 8.3 or newer. Plugin commands have been disabled.",
-		L"err_config=Missing Entities File",
-		// clang-format on
-	};
-	addStrings(defaultMenuTitles);
-};
 
 // --------------------------------------------------------------------------------------
 // HtmlTag::VersionChecksums

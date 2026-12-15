@@ -35,7 +35,6 @@ enum TextDirection { RTL = -1, NONE, LTR };
 INT_PTR CALLBACK modalDlgProc(HWND hwndDlg, UINT message, WPARAM wParam, LPARAM lParam);
 INT_PTR CALLBACK linkCtrlWndProc(HWND hLink, UINT message, WPARAM wParam, LPARAM lParam);
 
-Version pluginVersion;
 HFONT hDefaultFont, hActiveLinkFont;
 bool hasWin11Dims;
 
@@ -69,7 +68,6 @@ bool isAtLeastWindows11(DWORD &major, DWORD &build) noexcept {
 AboutDlg::AboutDlg(HINSTANCE hInst, NppData const &data) : StaticDialog() {
 	DWORD ntMajorVer = 0, ntBuildNr = 0;
 	hasWin11Dims = isAtLeastWindows11(ntMajorVer, ntBuildNr);
-	pluginVersion = Version{ HTMLTAG_VERSION_WORDS };
 	Window::init(hInst, data._nppHandle);
 }
 // --------------------------------------------------------------------------------------
@@ -478,6 +476,7 @@ void AboutDlg::alignText(HWND hwndDlg, int id, std::wstring const &text, HDC con
 // --------------------------------------------------------------------------------------
 INT_PTR CALLBACK AboutDlg::run_dlgProc(UINT message, WPARAM wParam, LPARAM lParam) {
 	INT_PTR result = FALSE;
+	Version pluginVersion{ HTMLTAG_VERSION_WORDS };
 	switch (message) {
 		case WM_INITDIALOG: {
 			LOGFONT lf;

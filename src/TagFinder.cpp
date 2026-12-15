@@ -63,7 +63,7 @@ void TagFinder::findMatchingTag(unsigned options) {
 	// --------------------------------------------------------------------------------------
 	auto classifyTag = [&matchingTags, &currentTag, &match, &tagName, &searchDirection, &dispose](
 			       SearchDirection processDirection, char prefix) {
-		tagName = prefix + tagName;
+		tagName.insert(0, 1, prefix);
 
 		if (matchingTags.empty()) {
 			matchingTags.push_back(TagPair{ tagName, currentTag });
@@ -115,7 +115,7 @@ void TagFinder::findMatchingTag(unsigned options) {
 				}
 
 				if (isStartTag && isEndTag) {
-					tagName = '*' + tagName;
+					tagName.insert(0, 1, '*');
 					if (matchingTags.empty()) {
 						match = *currentTag;
 						matchingTags.push_back(TagPair{ tagName, currentTag });
