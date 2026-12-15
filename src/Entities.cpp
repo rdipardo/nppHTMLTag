@@ -138,6 +138,7 @@ int Entities::decode() {
 					decoded[1] = static_cast<wchar_t>(((codePoint - 0x10000) & 0x03FF) + 0xDC00);
 				} else {
 					decoded[0] = static_cast<wchar_t>(codePoint);
+					decoded.resize(1);
 				}
 				target.replace(firstPos - 1, std::wstring::npos, decoded + target.substr(nextIndex));
 				++result;
