@@ -1,5 +1,5 @@
 #
-# SPDX-FileCopyrightText: (c) 2025 Robert Di Pardo <dipardo.r@gmail.com>
+# SPDX-FileCopyrightText: (c) 2025,2026 Robert Di Pardo <dipardo.r@gmail.com>
 # SPDX-License-Identifier: MPL-2.0
 #
 name: MSVC
@@ -18,11 +18,7 @@ permissions:
 jobs:
   build:
     name: 'Build project with MSVC'
-    environment:
-      name: azure
     runs-on: windows-2022
-    permissions:
-      id-token: write # required by azure/login
     strategy:
       matrix:
         target: [x86, x64, amd64_arm64]
@@ -57,37 +53,6 @@ jobs:
       run: mv -Force .\HTMLTag.dll .\HTMLTag_unicode.dll
       working-directory: out/${{ matrix.target }}/Release
 
-    - name: Login to Azure
-      # if: ${{ contains(github.ref, 'tags') && github.event_name == 'push' }}
-      uses: azure/login@a641126d1b8aa4d1fa005f4f92df94a3a4c4c906 # v3.1.0
-      with:
-        client-id: ${{ secrets.AZURE_CLIENT_ID }}
-        tenant-id: ${{ secrets.AZURE_TENANT_ID }}
-        subscription-id: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
-
-    - name: Sign build artifacts
-      # if: ${{ contains(github.ref, 'tags') && github.event_name == 'push' }}
-      uses: azure/artifact-signing-action@c7ab2a863ab5f9a846ddb8265964877ef296ee82 # v2.0.0
-      with:
-        endpoint: https://ncus.codesigning.azure.net/
-        signing-account-name: devcerts
-        certificate-profile-name: gha-artifact-signing
-        files-folder: ${{ github.workspace }}\out\${{ fromJSON(env.TARGETS)[matrix.target] }}\Release
-        files-folder-filter: dll
-        file-digest: SHA256
-        timestamp-rfc3161: http://timestamp.acs.microsoft.com
-        timestamp-digest: SHA256
-        exclude-azure-cli-credential: false
-        exclude-environment-credential: true
-        exclude-workload-identity-credential: true
-        exclude-managed-identity-credential: true
-        exclude-shared-token-cache-credential: true
-        exclude-visual-studio-credential: true
-        exclude-visual-studio-code-credential: true
-        exclude-azure-powershell-credential: true
-        exclude-azure-developer-cli-credential: true
-        exclude-interactive-browser-credential: true
-
     - name: Copy build artifacts
       id: artifacts
       env:
@@ -120,8 +85,11 @@ jobs:
     concurrency:
       group: rel-${{ github.ref_name }}
       cancel-in-progress: true
-    runs-on: ubuntu-slim
+    environment:
+      name: azure
+    runs-on: windows-latest
     permissions:
+      id-token: write # required by azure/login
       contents: write # required by `gh release create`
     env:
       SLUGX86: HTMLTag_${{ github.ref_name }}.zip
@@ -140,28 +108,72 @@ jobs:
       with:
         path: bin
 
-    - name: Pack release artifacts
+    - name: Verify release artifacts
       working-directory: bin
+      shell: bash
       run: |
         FILEHASH=
-        ZIPBALL=
         BINDIRS=('x86' 'x64' 'arm64')
         for d in "${BINDIRS[@]}";
         do
           case "$d" in
-            'x86')   ZIPBALL="${SLUGX86}"; FILEHASH="${SHA256X86}" ;;
-            'x64')   ZIPBALL="${SLUGX64}"; FILEHASH="${SHA256X64}" ;;
-            'arm64') ZIPBALL="${SLUGARM64}"; FILEHASH="${SHA256ARM64}" ;;
+            'x86')    FILEHASH="${SHA256X86}" ;;
+            'x64')    FILEHASH="${SHA256X64}" ;;
+            'arm64')  FILEHASH="${SHA256ARM64}" ;;
           esac
           pushd ./*-${d}/ 2>&1 >/dev/null || exit 1
           # ensure binary artifacts are the same ones we built
           echo $FILEHASH *HTMLTag*.dll | sha256sum -c --quiet
-          zip "../${ZIPBALL}" ./Doc ./Doc/* ./*.{ini,md5sums,dll}
           popd 2>&1 >/dev/null
         done
 
+    - name: Login to Azure
+      uses: azure/login@a641126d1b8aa4d1fa005f4f92df94a3a4c4c906 # v3.1.0
+      with:
+        client-id: ${{ secrets.AZURE_CLIENT_ID }}
+        tenant-id: ${{ secrets.AZURE_TENANT_ID }}
+        subscription-id: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
+
+    - name: Sign build artifacts
+      uses: azure/artifact-signing-action@c7ab2a863ab5f9a846ddb8265964877ef296ee82 # v2.0.0
+      with:
+        endpoint: https://ncus.codesigning.azure.net/
+        signing-account-name: devcerts
+        certificate-profile-name: gha-artifact-signing
+        files-folder: ${{ github.workspace }}\bin
+        files-folder-filter: dll
+        files-folder-recurse: true
+        files-folder-depth: 2
+        file-digest: SHA256
+        timestamp-rfc3161: http://timestamp.acs.microsoft.com
+        timestamp-digest: SHA256
+        exclude-azure-cli-credential: false
+        exclude-environment-credential: true
+        exclude-workload-identity-credential: true
+        exclude-managed-identity-credential: true
+        exclude-shared-token-cache-credential: true
+        exclude-visual-studio-credential: true
+        exclude-visual-studio-code-credential: true
+        exclude-azure-powershell-credential: true
+        exclude-azure-developer-cli-credential: true
+        exclude-interactive-browser-credential: true
+
+    - name: Pack release artifacts
+      working-directory: bin
+      run: |
+        pushd *-x86
+        7z a -tzip "..\$env:SLUGX86" *.dll *.md5sums *.ini .\Doc -y
+        popd
+        pushd *-x64
+        7z a -tzip "..\$env:SLUGX64" *.dll *.md5sums *.ini .\Doc -y
+        popd
+        pushd *-arm64
+        7z a -tzip "..\$env:SLUGARM64" *.dll *.md5sums *.ini .\Doc -y
+        popd
+
     - name: Generate release notes
       working-directory: bin
+      shell: bash
       run: |
         ASSETS=("${SLUGX86}" "${SLUGX64}" "${SLUGARM64}")
         printf '#### SHA256 Checksums\n\n' > release_notes.txt
@@ -169,7 +181,7 @@ jobs:
 
     - name: Push release
       run: |
-        gh release create "$TAG" ./bin/*.zip --notes-file ./bin/release_notes.txt
+        gh release create "$env:TAG" ./bin/*.zip --notes-file ./bin/release_notes.txt
       env:
         GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         TAG: ${{ github.ref_name }}
