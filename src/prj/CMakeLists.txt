@@ -30,7 +30,7 @@ endif ()
 # ==================================================
 # Add source files, libraries, resources
 # ==================================================
-CPMAddPackage ("gh:npp-plugins/plugintemplate@2026_April_05.30.1")
+CPMAddPackage ("gh:npp-plugins/plugintemplate@2026_September_27.40.1")
 CPMAddPackage ("gh:brofield/simpleini@4.22")
 
 set (${PROJECT_NAME}_src

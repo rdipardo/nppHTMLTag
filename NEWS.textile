@@ -1,9 +1,13 @@
 
 h3. Released Versions
 
+* 1.6.2 (2026-12-17)
+** Fixed: remove trailing @NULL@ bytes from named entities that decode to a single codepoint ("#24":24)
+** Changed: release DLLs are now digitally signed ("#17":17)
+
 * 1.6.1 (2026-07-25)
 ** Fixed: the autocompletion prompt for emoji shortcodes will not appear when editing XML files ["fe9c16a":https://github.com/rdipardo/nppHTMLTag/commit/fe9c16a]
-** Added: translations for Croation ("#20":20, "#21":21) and Hungarian ("#22":22, "#23":23)
+** Added: translations for Croatian ("#20":20, "#21":21) and Hungarian ("#22":22, "#23":23)
 
 * 1.6.0 (2026-05-08)
 ** Fixed: debug builds will not crash when opening configuration files from the About dialog ["cf4c5f7":https://github.com/rdipardo/nppHTMLTag/commit/cf4c5f7]
@@ -173,11 +177,13 @@ bq. [^1.^] If you are upgrading, remove or rename your @entities.ini@ file in @%
 [13]https://github.com/rdipardo/nppHTMLTag/issues/13
 [14]https://github.com/rdipardo/nppHTMLTag/issues/14
 [15]https://github.com/rdipardo/nppHTMLTag/issues/15
+[17]https://github.com/rdipardo/nppHTMLTag/issues/17
 [18]https://github.com/rdipardo/nppHTMLTag/issues/18
 [20]https://github.com/rdipardo/nppHTMLTag/pull/20
 [21]https://github.com/rdipardo/nppHTMLTag/pull/21
 [22]https://github.com/rdipardo/nppHTMLTag/pull/22
 [23]https://github.com/rdipardo/nppHTMLTag/pull/23
+[24]https://github.com/rdipardo/nppHTMLTag/issues/24
 [cref]https://community.notepad-plus-plus.org/topic/22471/recompile-your-x64-plugins-with-new-header
 [cref-2]https://community.notepad-plus-plus.org/post/93441
 [jsDecodeBug]https://community.notepad-plus-plus.org/topic/18488/htmltag-1-1-plugin-broken-since-npp-7-7
